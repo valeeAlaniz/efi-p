@@ -3,6 +3,7 @@ import { AuthContext } from '../context/AuthContext';
 import { Button } from 'primereact/button';
 import { Card } from 'primereact/card'; 
 import { useNavigate } from 'react-router-dom';
+import { Tag } from 'primereact/tag'; // Importamos Tag para las categorías
 import Comments from './Comments'; 
 
 export default function Home() {
@@ -10,7 +11,6 @@ export default function Home() {
     const [posts, setPosts] = useState([]);
     const navigate = useNavigate();
 
-    // Función para traer los posts del backend
     const fetchPosts = async () => {
         try {
             const response = await fetch('http://localhost:5001/posts');
@@ -48,41 +48,56 @@ export default function Home() {
     };
 
     return (
-        <div style={{ padding: '30px', maxWidth: '1000px', margin: '0 auto', minHeight: '100vh', backgroundColor: '#f8fafc' }}>
+        <div style={{ padding: '20px', maxWidth: '1200px', margin: '0 auto', minHeight: '100vh' }}>
             
-            {/* Cabecera con Info de Usuario */}
+            {/* Cabecera Minimalista y Moderna */}
             <header style={{ 
                 display: 'flex', justifyContent: 'space-between', alignItems: 'center', 
-                padding: '25px 40px', backgroundColor: '#4338ca', color: 'white',
-                borderRadius: '20px', marginBottom: '40px', boxShadow: '0 4px 15px rgba(0,0,0,0.1)' 
+                padding: '40px 0', marginBottom: '20px'
             }}>
-                <h1 style={{ margin: 0, fontSize: '2rem' }}>EFI Miniblog</h1>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
-                    {user && (
-                        <div style={{ textAlign: 'right' }}>
-                            <div style={{ fontSize: '1.1rem' }}>Hola, <strong>{user.nombre}</strong></div>
-                            <small style={{ background: '#ffffff33', padding: '2px 8px', borderRadius: '10px', fontSize: '0.8rem' }}>
-                                Rol: {user.rol}
-                            </small>
-                        </div>
-                    )}
-                    <Button label="SALIR" icon="pi pi-power-off" className="p-button-danger p-button-raised" onClick={handleLogout} />
+                <div>
+                    <h1 style={{ margin: 0, fontSize: '3rem', fontWeight: '800', color: 'var(--text-main)' }}>
+                        Explora el <span style={{ color: 'var(--primary-color)' }}>Blog</span>
+                    </h1>
+                    <p style={{ color: 'var(--text-muted)', fontSize: '1.1rem' }}>Proyectos y pensamientos de la comunidad EFI.</p>
                 </div>
+                
+                {user && (
+                    <div style={{ textAlign: 'right', display: 'flex', alignItems: 'center', gap: '15px' }}>
+                        <div className="hidden md:block">
+                            <div style={{ fontWeight: 'bold' }}>{user.nombre}</div>
+                            <small style={{ color: 'var(--primary-color)', fontWeight: '600', textTransform: 'uppercase' }}>{user.rol}</small>
+                        </div>
+                        <Button icon="pi pi-power-off" severity="danger" rounded text onClick={handleLogout} tooltip="Cerrar Sesión" />
+                    </div>
+                )}
             </header>
 
-            {/* Botón de Nueva Publicación */}
-            <div style={{ marginBottom: '30px', textAlign: 'right' }}>
+            {/* Barra de Acciones */}
+            <div style={{ marginBottom: '40px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <h3 style={{ fontSize: '1.5rem', color: 'var(--text-main)' }}>Publicaciones recientes</h3>
                 {user && (
-                    <Button label="NUEVA PUBLICACIÓN" icon="pi pi-plus" className="p-button-lg p-button-success" onClick={() => navigate('/create-post')} />
+                    <Button 
+                        label="NUEVA PUBLICACIÓN" 
+                        icon="pi pi-plus" 
+                        className="p-button-raised p-button-primary" 
+                        style={{ borderRadius: '12px' }}
+                        onClick={() => navigate('/create-post')} 
+                    />
                 )}
             </div>
 
-            {/* Listado de Posts */}
-            <main style={{ display: 'grid', gap: '40px' }}>
+            {/* Cuadrícula (Grid) de Posts */}
+            <main style={{ 
+                display: 'grid', 
+                gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))', 
+                gap: '25px' 
+            }}>
                 {posts.length === 0 ? (
-                    <Card style={{ textAlign: 'center', padding: '20px' }}>
-                        <h3>No hay publicaciones todavía. ¡Sé la primera en escribir!</h3>
-                    </Card>
+                    <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '50px' }}>
+                        <i className="pi pi-search" style={{ fontSize: '3rem', color: '#ccc', marginBottom: '15px' }}></i>
+                        <h3>No hay publicaciones todavía.</h3>
+                    </div>
                 ) : (
                     posts.map((post) => {
                         const esDueño = user && parseInt(user.id) === post.autor_id;
@@ -92,42 +107,63 @@ export default function Home() {
                         return (
                             <Card 
                                 key={post.id} 
-                                title={<span style={{fontSize: '1.7rem'}}>{post.titulo}</span>} 
-                                subTitle={
-                                    <div style={{ marginTop: '10px', display: 'flex', gap: '15px', alignItems: 'center' }}>
-                                        <span style={{ background: '#e0e7ff', color: '#4338ca', padding: '5px 15px', borderRadius: '15px', fontWeight: 'bold', fontSize: '0.9rem' }}>
-                                            🏷️ {post.categoria_nombre || "General"}
-                                        </span>
-                                        <span style={{ color: '#666', fontSize: '0.9rem' }}>📅 {post.fecha}</span>
-                                    </div>
-                                }
-                                style={{ borderRadius: '20px', borderLeft: '10px solid #4338ca', boxShadow: '0 5px 15px rgba(0,0,0,0.05)' }}
+                                style={{ height: '100%', borderLeft: '6px solid var(--primary-color)' }}
+                                className="flex flex-column"
                             >
-                                <p style={{ fontSize: '1.2rem', color: '#444', lineHeight: '1.6', marginBottom: '20px' }}>{post.contenido}</p>
+                                {/* Categoría y Fecha */}
+                                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '15px' }}>
+                                    <Tag 
+                                        value={post.categoria_nombre || "General"} 
+                                        style={{ background: 'var(--primary-light)', color: 'var(--primary-color)', borderRadius: '8px' }}
+                                    />
+                                    <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+                                        <i className="pi pi-calendar mr-1"></i> {post.fecha}
+                                    </span>
+                                </div>
+
+                                <h2 style={{ fontSize: '1.6rem', fontWeight: '700', marginBottom: '15px', color: 'var(--text-main)' }}>{post.titulo}</h2>
                                 
-                                {/* --- SECCIÓN DE COMENTARIOS --- */}
+                                <p style={{ 
+                                    fontSize: '1.05rem', 
+                                    color: '#4b5563', 
+                                    lineHeight: '1.6', 
+                                    marginBottom: '20px',
+                                    flexGrow: 1 
+                                }}>
+                                    {post.contenido}
+                                </p>
+                                
+                                {/* Sección de Comentarios (dentro de la card) */}
                                 <Comments postId={post.id} />
 
-                                {/* Pie de la Card con Autor y Acciones */}
+                                {/* Footer de la Card */}
                                 <div style={{ 
                                     display: 'flex', justifyContent: 'space-between', alignItems: 'center', 
-                                    borderTop: '1px solid #eee', paddingTop: '15px', marginTop: '20px' 
+                                    borderTop: '1px solid #f1f5f9', paddingTop: '20px', marginTop: '20px' 
                                 }}>
-                                    <small style={{ fontSize: '1rem' }}>Escrito por: <strong>{post.autor}</strong></small>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                        <div style={{ 
+                                            width: '35px', height: '35px', borderRadius: '50%', 
+                                            background: 'var(--primary-color)', color: 'white',
+                                            display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                            fontWeight: 'bold', fontSize: '0.9rem'
+                                        }}>
+                                            {post.autor.charAt(0).toUpperCase()}
+                                        </div>
+                                        <span style={{ fontWeight: '600', fontSize: '0.9rem' }}>{post.autor}</span>
+                                    </div>
                                     
-                                    <div style={{ display: 'flex', gap: '10px' }}>
+                                    <div style={{ display: 'flex', gap: '5px' }}>
                                         {tienePermiso && (
                                             <>
                                                 <Button 
                                                     icon="pi pi-pencil" 
-                                                    label="EDITAR" 
-                                                    className="p-button-warning p-button-text" 
+                                                    className="p-button-rounded p-button-warning p-button-text" 
                                                     onClick={() => navigate(`/edit-post/${post.id}`)} 
                                                 />
                                                 <Button 
                                                     icon="pi pi-trash" 
-                                                    label="BORRAR" 
-                                                    className="p-button-danger p-button-text" 
+                                                    className="p-button-rounded p-button-danger p-button-text" 
                                                     onClick={() => handleBorrar(post.id)} 
                                                 />
                                             </>

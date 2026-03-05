@@ -1,23 +1,56 @@
-/* Fuente moderna y limpia */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
 
-body {
-    font-family: 'Inter', sans-serif;
-    background-color: #f1f5f9; /* Un gris muy suave que hace resaltar las cards */
-    margin: 0;
+:root {
+    --primary-color: #8b5cf6;
+    --primary-hover: #7c3aed;
+    --primary-light: #f5f3ff;
+    --text-main: #1f2937;
+    --text-muted: #6b7280;
 }
 
-/* Que las cards tengan una transición suave al pasar el mouse */
+body {
+    margin: 0;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: var(--text-main);
+    -webkit-font-smoothing: antialiased;
+    background-image: url('https://i.pinimg.com/736x/a9/96/c3/a996c3ef7fcf173d1b67f2585400d8c8.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    min-height: 100vh;
+}
+
+.p-menubar {
+    background: rgba(255, 255, 255, 0.8) !important;
+    backdrop-filter: blur(10px);
+    border: none !important;
+    border-bottom: 1px solid rgba(229, 231, 235, 0.5) !important;
+    padding: 0.8rem 2rem !important;
+}
+
 .p-card {
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    background: rgba(255, 255, 255, 0.85) !important;
+    backdrop-filter: blur(5px);
+    border-radius: 18px !important;
+    border: 1px solid rgba(255, 255, 255, 0.3) !important;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05) !important;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .p-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+    background: rgba(255, 255, 255, 0.95) !important;
+    box-shadow: 0 20px 25px -5px rgba(139, 92, 246, 0.15) !important;
+    border-color: var(--primary-light) !important;
 }
 
-/* Botones con bordes más redondeados */
 .p-button {
-    border-radius: 8px;
+    border-radius: 12px !important;
+    font-weight: 600 !important;
+}
+
+.p-button.p-button-primary {
+    background: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
 }
